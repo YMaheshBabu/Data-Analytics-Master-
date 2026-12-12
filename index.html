@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DATA ANALYTICS MASTER – Learn From Zero to Advanced</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07090f',
+              900: '#0b0f19',
+              850: '#111625',
+              800: '#161d31',
+              700: '#212b46',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Real In-Browser SQLite Engine (sql.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <!-- Real In-Browser Python / NumPy / Pandas / Matplotlib / Seaborn Engine (Pyodide) -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Main App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white dark:bg-obsidian-900 border-r border-slate-200 dark:border-slate-800/80 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('dashboard')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-400 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-indigo-500/25">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-sm tracking-tight leading-tight">DATA ANALYTICS</h1>
+            <span class="text-[11px] font-bold tracking-widest uppercase text-indigo-500 dark:text-indigo-400">MASTER • ZERO TO PRO</span>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Student Mini Profile & XP Bar -->
+      <div class="p-4 mx-3 mt-3 rounded-xl bg-slate-100/80 dark:bg-obsidian-850 border border-slate-200/70 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="sidebarAvatar" class="w-8 h-8 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">DA</div>
+            <div class="truncate">
+              <p id="sidebarUserName" class="text-xs font-bold truncate">Alex Rivera (Demo)</p>
+              <p id="sidebarUserLevel" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">Intermediate Analyst</p>
+            </div>
+          </div>
+          <button onclick="openAuthModal()" title="Account & Switch User" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+            <i class="fa-solid fa-user-gear text-xs"></i>
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+          <span><i class="fa-solid fa-bolt text-amber-400 mr-1"></i><span id="sidebarXP">450</span> XP</span>
+          <span><i class="fa-solid fa-fire text-orange-500 mr-1"></i><span id="sidebarStreak">5</span>d Streak</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="sidebarOverallBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-500" style="width: 12%"></div>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">Workspace</p>
+        <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-gauge-high w-4 text-center"></i>Student Dashboard</span>
+        </button>
+        <button data-nav="curriculum" onclick="navigateTo('curriculum')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-graduation-cap w-4 text-center"></i>Learning Modules</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 font-semibold">101</span>
+        </button>
+        <button data-nav="playground" onclick="navigateTo('playground')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-terminal w-4 text-center"></i>Coding Playgrounds</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">LIVE</span>
+        </button>
+        <button data-nav="datasets" onclick="navigateTo('datasets')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-database w-4 text-center"></i>Real-World Datasets</span>
+          <span class="text-[11px] text-slate-400">7</span>
+        </button>
+        <button data-nav="projects" onclick="navigateTo('projects')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-diagram-project w-4 text-center"></i>Capstone Projects</span>
+          <span class="text-[11px] text-slate-400">8</span>
+        </button>
+        <button data-nav="interview" onclick="navigateTo('interview')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-user-tie w-4 text-center"></i>Interview Prep</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-semibold">600+</span>
+        </button>
+        <button data-nav="certificates" onclick="navigateTo('certificates')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition">
+          <span class="flex items-center gap-3"><i class="fa-solid fa-award w-4 text-center"></i>Certificates & Ranks</span>
+        </button>
+
+        <div class="pt-4">
+          <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">6 Core Modules</p>
+          <div id="sidebarModuleQuickList" class="space-y-1"></div>
+        </div>
+      </nav>
+
+      <!-- Full-Stack & Hosting Deployment Guide -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800/80">
+        <button onclick="openDeploymentModal()" class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-server"></i> Full-Stack & Hosting Guide
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-white/85 dark:bg-obsidian-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-obsidian-800 text-slate-600 dark:text-slate-300">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="pageHeaderTitle" class="font-bold text-base sm:text-lg tracking-tight">Student Dashboard</h2>
+            <p id="pageHeaderSubtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Track your journey from zero to production Data Analyst</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Engine Status Pill -->
+          <div id="engineStatusPill" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+            <span id="sqlStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="text-slate-600 dark:text-slate-300">SQLite</span>
+            <span class="text-slate-300 dark:text-slate-700">|</span>
+            <span id="pyStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="pyStatusLabel" class="text-slate-600 dark:text-slate-300">Pyodide Ready</span>
+          </div>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" title="Toggle Light/Dark Theme" class="p-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-800 hover:bg-slate-200 dark:hover:bg-obsidian-700 text-slate-700 dark:text-amber-400 transition">
+            <i id="themeIcon" class="fa-solid fa-sun"></i>
+          </button>
+
+          <!-- Student Account Button -->
+          <button onclick="openAuthModal()" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition">
+            <i class="fa-solid fa-user-circle"></i>
+            <span id="headerAccountBtnText" class="hidden sm:inline">Student Account</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <main id="mainView" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6"></main>
+
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <!-- 1. Student Auth Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold"><i class="fa-solid fa-user-shield"></i></div>
+          <div>
+            <h3 class="font-bold text-base">Student Account Portal</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Progress, XP & quiz scores are saved automatically</p>
+          </div>
+        </div>
+        <button onclick="closeModal('authModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="activeUserCard" class="hidden mb-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Signed In As</p>
+          <p id="modalCurrentUserEmail" class="text-sm font-bold">demo@analyticsmaster.io</p>
+        </div>
+        <button onclick="logoutStudent()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500/25 text-xs font-semibold">Reset / Logout</button>
+      </div>
+
+      <div class="flex gap-2 mb-4 p-1 rounded-xl bg-slate-100 dark:bg-obsidian-850">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-800 shadow-xs">Login</button>
+        <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-500">Create Account</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div id="registerNameField" class="hidden">
+          <label class="block text-xs font-semibold mb-1">Full Name</label>
+          <input id="authName" type="text" placeholder="e.g. Priya Sharma" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email Address</label>
+          <input id="authEmail" type="email" required placeholder="student@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Password</label>
+          <input id="authPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">Sign In to Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Dataset Preview Modal -->
+  <div id="datasetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl animate-fade-up">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="dsModalTitle" class="font-bold text-lg">Dataset Preview</h3>
+          <p id="dsModalMeta" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <button onclick="closeModal('datasetModal')" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="dsModalBody" class="p-5 overflow-auto flex-1 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- 3. Full-Stack Architecture & Deployment Guide Modal -->
+  <div id="deploymentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-fade-up">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600/15 text-indigo-500 flex items-center justify-center"><i class="fa-solid fa-code-branch"></i></div>
+          <div>
+            <h3 class="font-bold text-base sm:text-lg">Full-Stack Production Architecture & Free Cloud Hosting</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Flask + PostgreSQL + Docker Sandbox + Local & Cloud Deployment Blueprint</p>
+          </div>
+        </div>
+        <button onclick="closeModal('deploymentModal')" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-6 text-sm">
+        <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300">
+          <strong>Live Execution Note:</strong> This single-page platform already executes real Python, NumPy, Pandas, Matplotlib, Seaborn (via WebAssembly Pyodide) and SQLite (via sql.js) directly in your browser with zero setup! Below is the optional multi-user Python Flask + PostgreSQL backend blueprint for server-side persistence and cloud deployment.
+        </div>
+
+        <div>
+          <h4 class="font-bold text-base mb-2 flex items-center gap-2"><i class="fa-solid fa-folder-tree text-indigo-500"></i> 1. Recommended Full-Stack Folder Structure</h4>
+          <pre class="p-4 rounded-xl bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto leading-relaxed">data-analytics-master/
+├── app.py                  # Flask application, REST APIs, JWT/Session Auth
+├── models.py               # SQLAlchemy models (User, LessonProgress, QuizScore, Certificate)
+├── sandbox_runner.py       # Restricted subprocess/Docker Python & SQL sandbox executor
+├── requirements.txt        # flask, flask-sqlalchemy, psycopg2-binary, numpy, pandas, matplotlib, seaborn, gunicorn
+├── datasets/               # sales.csv, employees.csv, customers.csv, ecommerce.csv, students.csv, hr.csv, finance.csv
+├── templates/
+│   └── index.html          # This complete interactive frontend application
+└── Dockerfile              # Production container image for Render / Railway / Fly.io</pre>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-base mb-2 flex items-center gap-2"><i class="fa-brands fa-python text-amber-500"></i> 2. Backend Server Blueprint (<code class="text-xs bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded">app.py</code>)</h4>
+          <pre class="p-4 rounded-xl bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto leading-relaxed">from flask import Flask, render_template, request, jsonify
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+import subprocess, tempfile, os, base64
+
+app = Flask(__name__)
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key')
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///analytics_master.db')
+db = SQLAlchemy(app)
+
+class Student(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password_hash = db.Column(db.String(256), nullable=False)
+    xp = db.Column(db.Integer, default=0)
+
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+@app.route('/api/execute-python', methods=['POST'])
+def execute_python():
+    code = request.json.get('code', '')
+    # Security validation: block dangerous OS/network calls
+    blocked = ['os.system', 'subprocess', 'shutil.rmtree', '__import__("os")']
+    if any(b in code for b in blocked):
+        return jsonify({'error': 'Security Policy: Restricted system call detected.'}), 400
+    with tempfile.NamedTemporaryFile(suffix='.py', mode='w', delete=False) as f:
+        f.write("import matplotlib\nmatplotlib.use('Agg')\n" + code)
+        fname = f.name
+    try:
+        res = subprocess.run(['python3', fname], capture_output=True, text=True, timeout=8)
+        return jsonify({'stdout': res.stdout, 'stderr': res.stderr})
+    finally:
+        os.remove(fname)
+
+if __name__ == '__main__':
+    with app.app_context():
+        db.create_all()
+    app.run(debug=True, port=5000)</pre>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+            <h4 class="font-bold mb-2 text-indigo-500"><i class="fa-solid fa-laptop-code mr-1.5"></i> 3. Run Locally on Your Laptop</h4>
+            <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <li>Save this HTML file as <code class="font-mono">index.html</code> (or place inside <code class="font-mono">templates/</code>).</li>
+              <li><strong>Instant Mode:</strong> Double-click <code class="font-mono">index.html</code> or run <code class="font-mono">python -m http.server 8000</code> and visit <code class="font-mono">http://localhost:8000</code>.</li>
+              <li><strong>Full-Stack Flask Mode:</strong> Run <code class="font-mono">pip install flask flask-sqlalchemy gunicorn</code> then <code class="font-mono">python app.py</code>.</li>
+            </ol>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-100 dark:bg-obsidian-850 border border-slate-200 dark:border-slate-800">
+            <h4 class="font-bold mb-2 text-emerald-500"><i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> 4. Free Cloud Hosting Options</h4>
+            <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+              <li><strong>GitHub Pages / Netlify / Vercel (100% Free):</strong> Push <code class="font-mono">index.html</code> to GitHub and deploy in 30 seconds — Pyodide & SQLite run natively on the edge!</li>
+              <li><strong>Render.com + Neon.tech PostgreSQL (Free Tier):</strong> Connect your GitHub repo with <code class="font-mono">gunicorn app:app</code> and attach a free Neon PostgreSQL URL.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SCRIPT -->
+  
+  <script src="script.js"></script>
+</body>
+</html>

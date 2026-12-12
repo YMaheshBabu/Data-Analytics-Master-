@@ -1,0 +1,53 @@
+/* Custom scrollbar & subtle animations */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.65); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.28s ease-out forwards; }
+
+    .code-editor {
+      tab-size: 4;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.55;
+    }
+
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0;
+      }
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+      }
+      body * { visibility: hidden; }
+      #certificatePrintArea, #certificatePrintArea * { visibility: visible; }
+      #certificatePrintArea {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        box-sizing: border-box;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border: 12px double #4f46e5 !important;
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print-in-cert { display: none !important; }
+    }
